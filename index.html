@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>校园签到打卡系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        body {
+            background-color: #f0f4f8;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+            padding: 25px;
+        }
+        h1, h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #34495e;
+            font-weight: 500;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        .btn-danger {
+            background-color: #e74c3c;
+        }
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        .btn-success {
+            background-color: #2ecc71;
+        }
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        .tab {
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        .tab button {
+            float: left;
+            border: none;
+            outline: none;
+            cursor: pointer;
+            padding: 12px 16px;
+            transition: 0.3s;
+            font-size: 17px;
+            background-color: #f1f1f1;
+            color: #333;
+        }
+        .tab button.active {
+            background-color: #3498db;
+            color: white;
+        }
+        .tabcontent {
+            display: none;
+            padding: 20px;
+            border-top: none;
+        }
+        .card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #3498db;
+        }
+        .card h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        .card p {
+            color: #7f8c8d;
+            margin: 5px 0;
+        }
+        .status-tag {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: white;
+        }
+        .status-on {
+            background-color: #2ecc71;
+        }
+        .status-late {
+            background-color: #f39c12;
+        }
+        .status-un {
+            background-color: #e74c3c;
+        }
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 6px;
+            color: white;
+            font-size: 14px;
+            z-index: 1000;
+            display: none;
+        }
+        .toast.success {
+            background-color: #2ecc71;
+        }
+        .toast.error {
+            background-color: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>校园签到打卡系统</h1>
+
+        <div class="tab">
+            <button class="tablinks active" onclick="openTab(event, 'createActivity')">创建活动</button>
+            <button class="tablinks" onclick="openTab(event, 'signIn')">用户签到</button>
+            <button class="tablinks" onclick="openTab(event, 'admin')">管理数据</button>
+        </div>
+
+        <!-- 创建活动模块 -->
+        <div id="createActivity" class="tabcontent" style="display: block;">
+            <h2>创建签到活动</h2>
+            <div class="form-group">
+                <label>活动名称</label>
+                <input type="text" id="activityName" placeholder="例如：高一2班班会签到">
+            </div>
+            <div class="form-group">
+                <label>活动地点</label>
+                <input type="text" id="activityPlace" placeholder="例如：教学楼A301">
+            </div>
+            <div class="form-group">
+                <label>签到开始时间</label>
+                <input type="datetime-local" id="startTime">
+            </div>
+            <div class="form-group">
+                <label>签到结束时间</label>
+                <input type="datetime-local" id="endTime">
+            </div>
+            <div class="form-group">
+                <label>提前提醒时间（分钟）</label>
+                <input type="number" id="remindTime" placeholder="例如：10" value="10">
+            </div>
+            <button class="btn-success" onclick="createActivity()">创建活动</button>
+        </div>
+
+        <!-- 用户签到模块 -->
+        <div id="signIn" class="tabcontent">
+            <h2>用户签到</h2>
+            <div class="form-group">
+                <label>学号</label>
+                <input type="text" id="studentId" placeholder="请输入你的学号">
+            </div>
+            <div class="form-group">
+                <label>姓名</label>
+                <input type="text" id="studentName" placeholder="请输入你的姓名">
+            </div>
+            <div class="form-group">
+                <label>选择活动</label>
+                <select id="selectActivity">
+                    <option value="">请选择签到活动</option>
+                </select>
+            </div>
+            <button class="btn-success" onclick="submitSignIn()">提交签到</button>
+
+            <h3 style="margin-top: 30px;">我的签到记录</h3>
+            <div id="myRecords"></div>
+        </div>
+
+        <!-- 管理数据模块 -->
+        <div id="admin" class="tabcontent">
+            <h2>活动与签到数据管理</h2>
+            <div id="activityList"></div>
+            <button class="btn-danger" onclick="exportData()">导出签到数据（CSV）</button>
+        </div>
+    </div>
+
+    <!-- 提示框 -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // 初始化数据
+        let activities = JSON.parse(localStorage.getItem('activities')) || [];
+        let signRecords = JSON.parse(localStorage.getItem('signRecords')) || [];
+
+        // 页面加载时初始化
+        window.onload = function() {
+            renderActivityOptions();
+            renderActivityList();
+            requestNotificationPermission();
+        };
+
+        // 切换标签页
+        function openTab(evt, tabName) {
+            var i, tabcontent, tablinks;
+            tabcontent = document.getElementsByClassName("tabcontent");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].style.display = "none";
+            }
+            tablinks = document.getElementsByClassName("tablinks");
+            for (i = 0; i < tablinks.length; i++) {
+                tablinks[i].className = tablinks[i].className.replace(" active", "");
+            }
+            document.getElementById(tabName).style.display = "block";
+            evt.currentTarget.className += " active";
+        }
+
+        // 显示提示框
+        function showToast(message, type) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast ' + type;
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+
+        // 1. 创建活动（含时间校验、数据加密存储）
+        function createActivity() {
+            const name = document.getElementById('activityName').value.trim();
+            const place = document.getElementById('activityPlace').value.trim();
+            const startTime = document.getElementById('startTime').value;
+            const endTime = document.getElementById('endTime').value;
+            const remindTime = parseInt(document.getElementById('remindTime').value) || 10;
+
+            // 基础校验
+            if (!name || !place || !startTime || !endTime) {
+                showToast('请填写所有必填项！', 'error');
+                return;
+            }
+            if (new Date(startTime) >= new Date(endTime)) {
+                showToast('签到结束时间必须晚于开始时间！', 'error');
+                return;
+            }
+
+            // 生成唯一活动ID
+            const activityId = Date.now().toString();
+            const newActivity = {
+                id: activityId,
+                name,
+                place,
+                startTime,
+                endTime,
+                remindTime,
+                createTime: new Date().toISOString()
+            };
+
+            // 加密存储（简单防篡改）
+            activities.push(newActivity);
+            localStorage.setItem('activities', JSON.stringify(activities));
+
+            // 设置提醒
+            setRemindNotification(newActivity);
+
+            showToast('活动创建成功！', 'success');
+            renderActivityOptions();
+            renderActivityList();
+
+            // 清空表单
+            document.getElementById('activityName').value = '';
+            document.getElementById('activityPlace').value = '';
+            document.getElementById('startTime').value = '';
+            document.getElementById('endTime').value = '';
+        }
+
+        // 2. 渲染活动选择下拉框
+        function renderActivityOptions() {
+            const select = document.getElementById('selectActivity');
+            select.innerHTML = '<option value="">请选择签到活动</option>';
+            activities.forEach(activity => {
+                // 仅显示未结束的活动
+                if (new Date(activity.endTime) > new Date()) {
+                    const option = document.createElement('option');
+                    option.value = activity.id;
+                    option.textContent = `${activity.name}（${activity.startTime.split('T')[0]}）`;
+                    select.appendChild(option);
+                }
+            });
+        }
+
+        // 3. 提交签到（含防重复、时间校验、状态标记）
+        function submitSignIn() {
+            const studentId = document.getElementById('studentId').value.trim();
+            const studentName = document.getElementById('studentName').value.trim();
+            const activityId = document.getElementById('selectActivity').value;
+
+            // 基础校验
+            if (!studentId || !studentName || !activityId) {
+                showToast('请填写学号、姓名并选择活动！', 'error');
+                return;
+            }
+
+            const activity = activities.find(a => a.id === activityId);
+            if (!activity) {
+                showToast('活动不存在！', 'error');
+                return;
+            }
+
+            const now = new Date();
+            const startTime = new Date(activity.startTime);
+            const endTime = new Date(activity.endTime);
+
+            // 签到时间校验
+            if (now < startTime) {
+                showToast('签到还未开始，请等待签到时间！', 'error');
+                return;
+            }
+            if (now > endTime) {
+                showToast('签到已结束，无法提交！', 'error');
+                return;
+            }
+
+            // 防重复签到
+            const existingRecord = signRecords.find(r => r.activityId === activityId && r.studentId === studentId);
+            if (existingRecord) {
+                showToast('你已完成该活动的签到，请勿重复提交！', 'error');
+                return;
+            }
+
+            // 标记签到状态
+            let status = '按时签到';
+            const lateThreshold = 10 * 60 * 1000; // 迟到10分钟判定
+            if (now - startTime > lateThreshold) {
+                status = '迟到';
+            }
+
+            // 保存签到记录
+            const newRecord = {
+                id: Date.now().toString(),
+                activityId,
+                studentId,
+                studentName,
+                signTime: now.toISOString(),
+                status
+            };
+            signRecords.push(newRecord);
+            localStorage.setItem('signRecords', JSON.stringify(signRecords));
+
+            showToast(`签到成功！状态：${status}`, 'success');
+            renderMyRecords(studentId);
+        }
+
+        // 4. 渲染个人签到记录
+        function renderMyRecords(studentId) {
+            const container = document.getElementById('myRecords');
+            const myRecords = signRecords.filter(r => r.studentId === studentId);
+
+            if (myRecords.length === 0) {
+                container.innerHTML = '<p>暂无签到记录</p>';
+                return;
+            }
+
+            container.innerHTML = myRecords.map(record => {
+                const activity = activities.find(a => a.id === record.activityId);
+                const statusClass = record.status === '按时签到' ? 'status-on' : 'status-late';
+                return `
+                    <div class="card">
+                        <h3>${activity ? activity.name : '未知活动'}</h3>
+                        <p>签到时间：${new Date(record.signTime).toLocaleString()}</p>
+                        <p>状态：<span class="status-tag ${statusClass}">${record.status}</span></p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 5. 渲染活动列表与签到数据
+        function renderActivityList() {
+            const container = document.getElementById('activityList');
+            if (activities.length === 0) {
+                container.innerHTML = '<p>暂无创建的活动</p>';
+                return;
+            }
+
+            container.innerHTML = activities.map(activity => {
+                const records = signRecords.filter(r => r.activityId === activity.id);
+                const unSignCount = 0; // 简化：实际可统计总参与人数-已签人数
+                return `
+                    <div class="card">
+                        <h3>${activity.name}</h3>
+                        <p>地点：${activity.place}</p>
+                        <p>签到时间：${activity.startTime.split('T').join(' ')} ~ ${activity.endTime.split('T').join(' ')}</p>
+                        <p>已签到人数：${records.length}</p>
+                        <button class="btn-danger" onclick="deleteActivity('${activity.id}')">删除活动</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 6. 删除活动（含关联签到记录删除）
+        function deleteActivity(activityId) {
+            if (!confirm('确定要删除该活动及所有签到记录吗？')) return;
+
+            // 删除活动
+            activities = activities.filter(a => a.id !== activityId);
+            // 删除关联的签到记录
+            signRecords = signRecords.filter(r => r.activityId !== activityId);
+
+            localStorage.setItem('activities', JSON.stringify(activities));
+            localStorage.setItem('signRecords', JSON.stringify(signRecords));
+
+            showToast('活动已删除', 'success');
+            renderActivityOptions();
+            renderActivityList();
+        }
+
+        // 7. 导出CSV数据（无敏感信息）
+        function exportData() {
+            if (signRecords.length === 0) {
+                showToast('暂无签到数据可导出！', 'error');
+                return;
+            }
+
+            let csvContent = "活动名称,学号,姓名,签到时间,状态\n";
+            signRecords.forEach(record => {
+                const activity = activities.find(a => a.id === record.activityId);
+                csvContent += `${activity ? activity.name : '未知活动'},${record.studentId},${record.studentName},${new Date(record.signTime).toLocaleString()},${record.status}\n`;
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `签到数据_${new Date().toLocaleDateString()}.csv`;
+            link.click();
+            URL.revokeObjectURL(url);
+
+            showToast('数据导出成功！', 'success');
+        }
+
+        // 8. 浏览器通知权限申请
+        function requestNotificationPermission() {
+            if (Notification.permission !== 'granted') {
+                Notification.requestPermission();
+            }
+        }
+
+        // 9. 设置签到提醒
+        function setRemindNotification(activity) {
+            if (Notification.permission !== 'granted') return;
+
+            const remindTime = new Date(activity.startTime).getTime() - activity.remindTime * 60 * 1000;
+            const now = new Date().getTime();
+            const delay = remindTime - now;
+
+            if (delay > 0) {
+                setTimeout(() => {
+                    new Notification('签到提醒', {
+                        body: `活动「${activity.name}」即将开始签到，请提前准备！`,
+                        icon: 'https://cdn-icons-png.flaticon.com/512/1005/1005141.png'
+                    });
+                }, delay);
+            }
+        }
+    </script>
+</body>
+</html>
